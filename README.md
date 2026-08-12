@@ -72,7 +72,7 @@ npm install
 # buat database: CREATE DATABASE task_management;
 npm run db:migrate
 npm run db:seed
-npm run local                 # http://localhost:3000
+npm run local                 # http://localhost:3051
 ```
 
 ### Frontend
@@ -80,7 +80,7 @@ npm run local                 # http://localhost:3000
 ```bash
 cd frontend
 npm install
-npm run dev                   # http://localhost:5173 (proxy /api → :3000)
+npm run dev                   # http://localhost:5173 (proxy /api → :3051)
 ```
 
 ## Scripts
@@ -149,8 +149,8 @@ cd frontend && npm test    # 24 tests
 
 ## Dokumentasi API
 
-- Swagger UI: http://localhost:3000/docs
-- OpenAPI JSON: http://localhost:3000/openapi.json
+- Swagger UI: http://localhost:3051/docs
+- OpenAPI JSON: http://localhost:3051/openapi.json
 - Postman: [backend/static/postman.collection.json](backend/static/postman.collection.json)
 - Schema SQL: [backend/database/schema.sql](backend/database/schema.sql)
 

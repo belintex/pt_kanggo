@@ -65,7 +65,7 @@ function loadEnv(): EnvConfig {
   return {
     SERVICE_NAME: process.env.SERVICE_NAME ?? 'task-management-api',
     NODE_ENV,
-    PORT: num(process.env.PORT, 3000),
+    PORT: num(process.env.PORT, 3051),
     LOG_LEVEL: process.env.LOG_LEVEL || 'info',
 
     DATABASE_URL,

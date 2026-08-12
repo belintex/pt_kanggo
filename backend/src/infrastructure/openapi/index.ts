@@ -6,7 +6,7 @@ export const openApiDocument = {
     description:
       'Kanggo fullstack test — personal task management with JWT auth, CRUD, filter, search, and pagination.',
   },
-  servers: [{ url: 'http://localhost:3000', description: 'Local' }],
+  servers: [{ url: 'http://localhost:3051', description: 'Local' }],
   components: {
     securitySchemes: {
       bearerAuth: {

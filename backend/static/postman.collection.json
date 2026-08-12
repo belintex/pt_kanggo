@@ -72,7 +72,7 @@
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "baseUrl", "value": "http://localhost:3051" },
     { "key": "accessToken", "value": "" }
   ]
 }

@@ -16,9 +16,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:3000',
-      '/docs': 'http://localhost:3000',
-      '/openapi.json': 'http://localhost:3000',
+      '/api': 'http://localhost:3051',
+      '/docs': 'http://localhost:3051',
+      '/openapi.json': 'http://localhost:3051',
     },
   },
   test: {
