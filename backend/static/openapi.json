@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3051",
-      "description": "Local"
+      "url": "/",
+      "description": "Current host"
     }
   ],
   "components": {

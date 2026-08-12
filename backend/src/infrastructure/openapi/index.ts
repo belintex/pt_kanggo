@@ -6,7 +6,9 @@ export const openApiDocument = {
     description:
       'Kanggo fullstack test — personal task management with JWT auth, CRUD, filter, search, and pagination.',
   },
-  servers: [{ url: 'http://localhost:3051', description: 'Local' }],
+  // Relative URL so Swagger UI Try-it-out stays same-origin (avoids CORS
+  // when docs are opened via localhost vs 127.0.0.1 or a LAN IP).
+  servers: [{ url: '/', description: 'Current host' }],
   components: {
     securitySchemes: {
       bearerAuth: {
