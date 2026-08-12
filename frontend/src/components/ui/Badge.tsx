@@ -5,10 +5,14 @@ import { cn } from '@/lib/utils';
 const badgeVariants = cva('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium', {
   variants: {
     variant: {
-      pending: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30',
-      'in-progress': 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30',
-      done: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30',
-      default: 'bg-white/10 text-slate-300 ring-1 ring-white/10',
+      pending:
+        'bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/30 dark:text-amber-300',
+      'in-progress':
+        'bg-sky-500/15 text-sky-700 ring-1 ring-sky-500/30 dark:text-sky-300',
+      done:
+        'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300',
+      default:
+        'bg-surface-muted text-fg-muted ring-1 ring-border dark:bg-slate-800/80 dark:text-slate-300 dark:ring-indigo-400/15',
     },
   },
   defaultVariants: {

@@ -112,14 +112,16 @@ export function TaskFormDialog({ open, onOpenChange, task, onSubmit }: TaskFormD
           <div className="space-y-2">
             <Label htmlFor="task-title">Judul</Label>
             <Input id="task-title" {...register('title')} />
-            {errors.title ? <p className="text-sm text-red-400">{errors.title.message}</p> : null}
+            {errors.title ? (
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.title.message}</p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="task-description">Deskripsi</Label>
             <Textarea id="task-description" {...register('description')} />
             {errors.description ? (
-              <p className="text-sm text-red-400">{errors.description.message}</p>
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.description.message}</p>
             ) : null}
           </div>
 
@@ -145,7 +147,7 @@ export function TaskFormDialog({ open, onOpenChange, task, onSubmit }: TaskFormD
               <Label htmlFor="task-deadline">Deadline</Label>
               <Input id="task-deadline" type="date" {...register('deadline')} />
               {errors.deadline ? (
-                <p className="text-sm text-red-400">{errors.deadline.message}</p>
+                <p className="text-sm text-red-600 dark:text-red-400">{errors.deadline.message}</p>
               ) : null}
             </div>
           </div>

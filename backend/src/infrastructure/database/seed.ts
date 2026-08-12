@@ -49,7 +49,7 @@ async function seed() {
   }
 
   const statuses = [TASK_STATUS.PENDING, TASK_STATUS.IN_PROGRESS, TASK_STATUS.DONE];
-  const rows = Array.from({ length: 30 }, (_, i) => {
+  const rows = Array.from({ length: 100 }, (_, i) => {
     const dayOffset = (i % 14) - 3;
     const deadline = new Date();
     deadline.setUTCDate(deadline.getUTCDate() + dayOffset);

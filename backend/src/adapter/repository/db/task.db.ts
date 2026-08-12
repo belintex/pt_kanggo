@@ -58,15 +58,18 @@ export class TaskDB implements TaskRepositoryDatabase {
     const [totalRow] = await this.db.select({ total: count() }).from(tasks).where(where);
     const total = Number(totalRow?.total ?? 0);
 
-    const order =
+    // Secondary sort by id keeps LIMIT/OFFSET stable when primary values tie
+    // (e.g. bulk-seeded rows sharing the same created_at).
+    const primary =
       query.sort_order === 'asc' ? asc(sortColumn(query.sort_by)) : desc(sortColumn(query.sort_by));
+    const tieBreaker = query.sort_order === 'asc' ? asc(tasks.id) : desc(tasks.id);
 
     const offset = (query.page - 1) * query.limit;
     const rows = await this.db
       .select()
       .from(tasks)
       .where(where)
-      .orderBy(order)
+      .orderBy(primary, tieBreaker)
       .limit(query.limit)
       .offset(offset);
 

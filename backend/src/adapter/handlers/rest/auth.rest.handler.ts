@@ -10,17 +10,20 @@ import {
   registerSchema,
 } from '../../../shared/validation/schemas';
 import { authenticateJWT, requireActor } from '../../../infrastructure/middleware/auth';
-import { defaultRateLimit } from '../../../infrastructure/middleware/rate-limit';
+import {
+  defaultRateLimit,
+  publicRateLimit,
+} from '../../../infrastructure/middleware/rate-limit';
 
 export class AuthRestService implements RestService {
   private readonly router: Router = Router();
   readonly prefix = '/api/auth' as const;
 
   constructor(private readonly usecase: AuthPort) {
-    this.router.post('/register', defaultRateLimit, this.Register.bind(this));
-    this.router.post('/login', defaultRateLimit, this.Login.bind(this));
-    this.router.post('/refresh', defaultRateLimit, this.Refresh.bind(this));
-    this.router.post('/logout', defaultRateLimit, this.Logout.bind(this));
+    this.router.post('/register', publicRateLimit, this.Register.bind(this));
+    this.router.post('/login', publicRateLimit, this.Login.bind(this));
+    this.router.post('/refresh', publicRateLimit, this.Refresh.bind(this));
+    this.router.post('/logout', publicRateLimit, this.Logout.bind(this));
     this.router.get('/me', authenticateJWT, defaultRateLimit, this.Me.bind(this));
   }
 

@@ -74,31 +74,33 @@ export function RegisterPage() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-surface-elevated p-8 shadow-2xl backdrop-blur-xl dark:border-indigo-400/25 dark:bg-slate-900/95"
       >
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-white">Buat akun Taskflow</h1>
-          <p className="mt-2 text-sm text-slate-400">Mulai kelola tugas dengan lebih rapi</p>
+          <h1 className="text-2xl font-bold text-fg">Buat akun Taskflow</h1>
+          <p className="mt-2 text-sm text-fg-muted">
+            Mulai kelola tugas dengan lebih rapi
+          </p>
         </div>
 
         <form className="space-y-4" onSubmit={onSubmit} noValidate>
           <div className="space-y-2">
             <Label htmlFor="name">Nama</Label>
             <Input id="name" autoComplete="name" {...register('name')} />
-            {errors.name ? <p className="text-sm text-red-400">{errors.name.message}</p> : null}
+            {errors.name ? <p className="text-sm text-red-600 dark:text-red-400">{errors.name.message}</p> : null}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" autoComplete="email" {...register('email')} />
-            {errors.email ? <p className="text-sm text-red-400">{errors.email.message}</p> : null}
+            {errors.email ? <p className="text-sm text-red-600 dark:text-red-400">{errors.email.message}</p> : null}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" autoComplete="new-password" {...register('password')} />
             {errors.password ? (
-              <p className="text-sm text-red-400">{errors.password.message}</p>
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
             ) : null}
           </div>
 
@@ -111,7 +113,7 @@ export function RegisterPage() {
               {...register('confirmPassword')}
             />
             {errors.confirmPassword ? (
-              <p className="text-sm text-red-400">{errors.confirmPassword.message}</p>
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.confirmPassword.message}</p>
             ) : null}
           </div>
 
@@ -120,9 +122,12 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-fg-muted">
           Sudah punya akun?{' '}
-          <Link to="/login" className="font-medium text-brand-500 hover:text-brand-100">
+          <Link
+            to="/login"
+            className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-500 dark:hover:text-brand-100"
+          >
             Masuk
           </Link>
         </p>

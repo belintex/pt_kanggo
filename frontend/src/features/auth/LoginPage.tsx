@@ -55,17 +55,21 @@ export function LoginPage() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-surface-elevated p-8 shadow-2xl backdrop-blur-xl dark:border-indigo-400/25 dark:bg-slate-900/95"
       >
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-white">Selamat datang kembali</h1>
-          <p className="mt-2 text-sm text-slate-400">Masuk ke Taskflow untuk kelola tugasmu</p>
+          <h1 className="text-2xl font-bold text-fg">
+            Selamat datang kembali
+          </h1>
+          <p className="mt-2 text-sm text-fg-muted">
+            Masuk ke Taskflow untuk kelola tugasmu
+          </p>
         </div>
 
         {serverError ? (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+            className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-200"
           >
             {serverError}
           </div>
@@ -75,7 +79,7 @@ export function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" autoComplete="email" {...register('email')} />
-            {errors.email ? <p className="text-sm text-red-400">{errors.email.message}</p> : null}
+            {errors.email ? <p className="text-sm text-red-600 dark:text-red-400">{errors.email.message}</p> : null}
           </div>
 
           <div className="space-y-2">
@@ -87,7 +91,7 @@ export function LoginPage() {
               {...register('password')}
             />
             {errors.password ? (
-              <p className="text-sm text-red-400">{errors.password.message}</p>
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
             ) : null}
           </div>
 
@@ -96,9 +100,12 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-fg-muted">
           Belum punya akun?{' '}
-          <Link to="/register" className="font-medium text-brand-500 hover:text-brand-100">
+          <Link
+            to="/register"
+            className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-500 dark:hover:text-brand-100"
+          >
             Daftar sekarang
           </Link>
         </p>

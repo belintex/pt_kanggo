@@ -44,7 +44,7 @@ describe('middleware', () => {
   });
 
   it('negative: exceeding rate limit returns 429 with Retry-After', async () => {
-    const tiny = createRateLimit(2, 60_000);
+    const tiny = createRateLimit(2, 60_000, { name: 'rate-test' });
     const app = express();
     app.use(express.json());
     app.use(contextMiddleware());
@@ -58,5 +58,28 @@ describe('middleware', () => {
     expect(limited.status).toBe(429);
     expect(limited.headers['retry-after']).toBeTruthy();
     expect(limited.body.code).toBe('RATE_LIMITED');
+  });
+
+  it('public: rate limit buckets are isolated per route and user-agent', async () => {
+    const tiny = createRateLimit(1, 60_000, { name: 'public-isolation' });
+    const app = express();
+    app.use(express.json());
+    app.use(contextMiddleware());
+    app.use(restMiddleware);
+    app.post('/api/__login', tiny, (_req, res) => res.rest.ok({ ok: true }));
+    app.post('/api/__register', tiny, (_req, res) => res.rest.ok({ ok: true }));
+    app.use(errorMiddleware);
+
+    const firstLogin = await request(app).post('/api/__login').set('User-Agent', 'client-a');
+    expect(firstLogin.status).toBe(200);
+
+    const secondLoginSameUa = await request(app).post('/api/__login').set('User-Agent', 'client-a');
+    expect(secondLoginSameUa.status).toBe(429);
+
+    const registerSameUa = await request(app).post('/api/__register').set('User-Agent', 'client-a');
+    expect(registerSameUa.status).toBe(200);
+
+    const loginOtherUa = await request(app).post('/api/__login').set('User-Agent', 'client-b');
+    expect(loginOtherUa.status).toBe(200);
   });
 });

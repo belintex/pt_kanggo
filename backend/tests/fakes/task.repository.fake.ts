@@ -61,6 +61,8 @@ export class TaskRepositoryFake implements TaskRepositoryDatabase {
               : b.createdAt.getTime();
       if (av < bv) return -1 * dir;
       if (av > bv) return 1 * dir;
+      if (a.id < b.id) return -1 * dir;
+      if (a.id > b.id) return 1 * dir;
       return 0;
     });
 

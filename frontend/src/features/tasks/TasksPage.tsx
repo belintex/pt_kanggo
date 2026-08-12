@@ -14,8 +14,14 @@ import { TaskBoard } from '@/features/tasks/TaskBoard';
 import { TaskFilters, type StatusFilter } from '@/features/tasks/TaskFilters';
 import { TaskFormDialog } from '@/features/tasks/TaskFormDialog';
 import { TaskList } from '@/features/tasks/TaskList';
-import { useTaskMutations, useTasks, useTaskStats } from '@/features/tasks/hooks';
-import type { ListQuery, Task } from '@/features/tasks/types';
+import {
+  flattenInfiniteTasks,
+  lastPageMeta,
+  useInfiniteTasks,
+  useTaskMutations,
+  useTaskStats,
+} from '@/features/tasks/hooks';
+import type { Task } from '@/features/tasks/types';
 import { parseApiError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -25,28 +31,35 @@ export function TasksPage() {
   const [view, setView] = useState<ViewMode>('list');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
 
-  const query: ListQuery = useMemo(
+  const listFilters = useMemo(
     () => ({
-      page,
-      limit: view === 'board' ? 100 : 10,
       search: search || undefined,
       status: statusFilter === 'all' ? undefined : statusFilter,
     }),
-    [page, search, statusFilter, view],
+    [search, statusFilter],
   );
 
-  const { data, isLoading, error, refetch, isFetching } = useTasks(query);
+  const {
+    data,
+    isLoading,
+    error,
+    refetch,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    isFetching,
+  } = useInfiniteTasks(listFilters);
+
   const { data: stats, isLoading: statsLoading } = useTaskStats();
   const { createMutation, updateMutation, deleteMutation, updateStatusMutation } =
-    useTaskMutations(query);
+    useTaskMutations();
 
-  const tasks = data?.data ?? [];
-  const meta = data?.meta;
+  const tasks = flattenInfiniteTasks(data);
+  const meta = lastPageMeta(data);
   const apiError = error ? parseApiError(error) : null;
 
   const handleCreateOrUpdate = async (payload: Parameters<typeof createMutation.mutateAsync>[0]) => {
@@ -81,16 +94,22 @@ export function TasksPage() {
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white md:text-3xl">Tugas Saya</h1>
-          <p className="mt-1 text-sm text-slate-400">Kelola semua tugas dalam satu tempat</p>
+          <h1 className="text-2xl font-bold text-fg md:text-3xl">
+            Tugas Saya
+          </h1>
+          <p className="mt-1 text-sm text-fg-muted">
+            Kelola semua tugas dalam satu tempat
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex rounded-xl border border-border bg-surface-muted p-1 dark:border-indigo-400/20 dark:bg-slate-800/60">
             <button
               type="button"
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm',
-                view === 'list' ? 'bg-brand-600 text-white' : 'text-slate-300',
+                view === 'list'
+                  ? 'bg-brand-600 text-white'
+                  : 'text-fg-muted dark:text-slate-300',
               )}
               onClick={() => setView('list')}
             >
@@ -101,7 +120,9 @@ export function TasksPage() {
               type="button"
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm',
-                view === 'board' ? 'bg-brand-600 text-white' : 'text-slate-300',
+                view === 'board'
+                  ? 'bg-brand-600 text-white'
+                  : 'text-fg-muted dark:text-slate-300',
               )}
               onClick={() => setView('board')}
             >
@@ -118,18 +139,12 @@ export function TasksPage() {
 
       <StatsCards stats={stats} loading={statsLoading} />
 
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur md:p-6">
+      <div className="rounded-2xl border border-border bg-surface p-4 backdrop-blur md:p-6 dark:border-indigo-400/20 dark:bg-slate-900/50">
         <TaskFilters
           status={statusFilter}
           search={search}
-          onStatusChange={(value) => {
-            setStatusFilter(value);
-            setPage(1);
-          }}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onStatusChange={setStatusFilter}
+          onSearchChange={setSearch}
         />
       </div>
 
@@ -137,16 +152,21 @@ export function TasksPage() {
         <TaskList
           tasks={tasks}
           meta={meta}
-          loading={isLoading || isFetching}
+          loading={isLoading || (isFetching && !isFetchingNextPage && tasks.length === 0)}
+          fetchingMore={isFetchingNextPage}
+          hasNextPage={hasNextPage}
           error={apiError}
           onRetry={() => void refetch()}
-          onPageChange={setPage}
+          onLoadMore={() => {
+            void fetchNextPage();
+          }}
           onEdit={openEdit}
           onDelete={setDeleteTarget}
         />
       ) : (
         <TaskBoard
-          tasks={tasks}
+          search={search || undefined}
+          statusFilter={statusFilter}
           onStatusChange={(taskId, status) =>
             updateStatusMutation.mutate({ id: taskId, status })
           }

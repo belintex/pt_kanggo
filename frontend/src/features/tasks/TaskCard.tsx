@@ -23,28 +23,30 @@ function CardContent({
     <>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-white">{task.title}</h3>
+          <h3 className="truncate font-semibold text-fg">{task.title}</h3>
           {task.description ? (
-            <p className="mt-1 line-clamp-2 text-sm text-slate-400">{task.description}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-fg-muted">
+              {task.description}
+            </p>
           ) : null}
         </div>
         <Badge variant={task.status}>{STATUS_LABELS[task.status]}</Badge>
       </div>
 
       {task.deadline ? (
-        <div className="mb-4 flex items-center gap-2 text-xs text-slate-400">
-          <CalendarDays className="h-3.5 w-3.5" />
+        <div className="mb-4 flex items-center gap-2 text-xs text-fg-muted">
+          <CalendarDays className="h-3.5 w-3.5 text-fg-muted" />
           <span>{task.deadline}</span>
         </div>
       ) : null}
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(task)}>
+        <Button type="button" variant="info" size="sm" onClick={() => onEdit(task)}>
           <Pencil className="h-4 w-4" />
           Edit
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onDelete(task)}>
-          <Trash2 className="h-4 w-4 text-red-400" />
+        <Button type="button" variant="dangerSoft" size="sm" onClick={() => onDelete(task)}>
+          <Trash2 className="h-4 w-4" />
           Hapus
         </Button>
       </div>
@@ -54,7 +56,7 @@ function CardContent({
 
 export function TaskCard({ task, onEdit, onDelete, draggable, dragHandleProps }: TaskCardProps) {
   const className = cn(
-    'rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur',
+    'rounded-2xl border border-border bg-surface-elevated p-4 shadow-sm backdrop-blur dark:border-indigo-400/15 dark:bg-slate-900/90',
     draggable && 'cursor-grab active:cursor-grabbing',
   );
 

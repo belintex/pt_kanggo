@@ -9,13 +9,15 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import type { LoginPayload, LoginResponse, RegisterPayload, TokenPair, User } from '@/features/auth/types';
+import type { LoginPayload, LoginResponse, RegisterPayload, User } from '@/features/auth/types';
 import {
   apiGet,
   apiPost,
   clearTokens,
+  getAccessToken,
   getRefreshToken,
   onAuthFailure,
+  refreshSession,
   setAccessToken,
   setRefreshToken,
 } from '@/lib/api-client';
@@ -31,7 +33,7 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function applyAuthSession(data: LoginResponse | TokenPair) {
+function applyAuthSession(data: LoginResponse) {
   setAccessToken(data.access_token);
   setRefreshToken(data.refresh_token);
 }
@@ -58,20 +60,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function bootstrap() {
-      const refreshToken = getRefreshToken();
-      if (!refreshToken) {
+      const storedRefresh = getRefreshToken();
+      if (!storedRefresh) {
         setBootstrapping(false);
         return;
       }
 
       try {
-        const refreshResponse = await apiPost<TokenPair>('/api/auth/refresh', {
-          refresh_token: refreshToken,
-        });
+        // Access token lives only in memory — restore via shared refreshSession
+        // so StrictMode double-mount does not rotate the same refresh token twice.
+        let token = getAccessToken();
+        if (!token) {
+          token = await refreshSession();
+        }
+        if (!token) {
+          if (!cancelled) {
+            setUser(null);
+            setAccessTokenState(null);
+          }
+          return;
+        }
         if (cancelled) return;
 
-        applyAuthSession(refreshResponse.data);
-        setAccessTokenState(refreshResponse.data.access_token);
+        setAccessTokenState(token);
 
         const meResponse = await apiGet<User>('/api/auth/me');
         if (cancelled) return;

@@ -60,6 +60,42 @@ function isAuthEndpoint(url?: string) {
   return authEndpoints.some((endpoint) => url.includes(endpoint));
 }
 
+/**
+ * Rotating refresh tokens must never run concurrently with the same token
+ * (reuse detection revokes the whole family). Share one in-flight promise
+ * across bootstrap + 401 interceptors, including React StrictMode remounts.
+ */
+export async function refreshSession(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    return null;
+  }
+
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const response = await axios.post<ApiSuccess<{ access_token: string; refresh_token: string }>>(
+          `${import.meta.env.VITE_API_URL || ''}/api/auth/refresh`,
+          { refresh_token: refreshToken },
+          { headers: { 'Content-Type': 'application/json' } },
+        );
+
+        const data = response.data.data;
+        setAccessToken(data.access_token);
+        setRefreshToken(data.refresh_token);
+        return data.access_token;
+      } catch {
+        clearTokens();
+        return null;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+
+  return refreshPromise;
+}
+
 export function parseApiError(error: unknown): ApiError {
   if (
     error &&
@@ -120,38 +156,10 @@ apiClient.interceptors.response.use(
       return Promise.reject(parseApiError(error));
     }
 
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
+    const newToken = await refreshSession();
+    if (!newToken) {
       clearTokens();
       onAuthFailureCallback?.();
-      return Promise.reject(parseApiError(error));
-    }
-
-    if (!refreshPromise) {
-      refreshPromise = (async () => {
-        try {
-          const response = await axios.post<ApiSuccess<{ access_token: string; refresh_token: string }>>(
-            `${import.meta.env.VITE_API_URL || ''}/api/auth/refresh`,
-            { refresh_token: refreshToken },
-            { headers: { 'Content-Type': 'application/json' } },
-          );
-
-          const data = response.data.data;
-          setAccessToken(data.access_token);
-          setRefreshToken(data.refresh_token);
-          return data.access_token;
-        } catch {
-          clearTokens();
-          onAuthFailureCallback?.();
-          return null;
-        } finally {
-          refreshPromise = null;
-        }
-      })();
-    }
-
-    const newToken = await refreshPromise;
-    if (!newToken) {
       return Promise.reject(parseApiError(error));
     }
 

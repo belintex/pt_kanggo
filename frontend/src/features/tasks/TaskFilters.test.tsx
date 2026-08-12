@@ -26,7 +26,8 @@ describe('TaskFilters', () => {
       />,
     );
 
-    await user.selectOptions(screen.getByLabelText(/status/i), 'in-progress');
+    await user.click(screen.getByLabelText(/status/i));
+    await user.click(await screen.findByRole('option', { name: 'Berjalan' }));
     expect(onStatusChange).toHaveBeenCalledWith('in-progress');
 
     await user.type(screen.getByLabelText(/cari tugas/i), 'design');
@@ -90,7 +91,8 @@ describe('TaskFilters', () => {
       />,
     );
 
-    await user.selectOptions(screen.getByLabelText(/status/i), 'pending');
+    await user.click(screen.getByLabelText(/status/i));
+    await user.click(await screen.findByRole('option', { name: 'Menunggu' }));
 
     expect(onStatusChange).not.toHaveBeenCalled();
   });

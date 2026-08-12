@@ -22,7 +22,7 @@ Aplikasi manajemen tugas pribadi untuk technical test **Kanggo Fullstack Web Dev
 ## Struktur
 
 ```
-coding-test2/
+project/
 ├── backend/          Express API (hexagonal)
 ├── frontend/         React SPA
 ├── docker-compose.yml

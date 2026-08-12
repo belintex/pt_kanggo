@@ -8,15 +8,47 @@ type Bucket = {
   timestamps: number[];
 };
 
+type RateLimitOptions = {
+  /** Bucket namespace so different limiters never share counters. */
+  name: string;
+};
+
 const buckets = new Map<string, Bucket>();
 
 function prune(bucket: Bucket, windowMs: number, now: number) {
   bucket.timestamps = bucket.timestamps.filter((ts) => now - ts < windowMs);
 }
 
-export function createRateLimit(max: number, windowMs = config.RATE_LIMIT_WINDOW_MS) {
+/**
+ * Authenticated requests are keyed by actor id.
+ * Public / unsigned requests (no JWT, no signature) are keyed by
+ * IP + User-Agent + matched route so shared NAT IPs and unrelated
+ * endpoints do not consume each other's quota.
+ */
+function buildKey(req: Request, name: string): string {
+  if (req.actor?.id) {
+    return `${name}:user:${req.actor.id}`;
+  }
+
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const ua = (req.get('user-agent') ?? 'unknown').slice(0, 120);
+  const routePath =
+    typeof req.route?.path === 'string'
+      ? `${req.baseUrl}${req.route.path}`
+      : `${req.baseUrl}${req.path}`;
+
+  return `${name}:ip:${ip}|ua:${ua}|route:${req.method}:${routePath}`;
+}
+
+export function createRateLimit(
+  max: number,
+  windowMs = config.RATE_LIMIT_WINDOW_MS,
+  options: Partial<RateLimitOptions> = {},
+) {
+  const name = options.name ?? 'default';
+
   return function rateLimit(req: Request, res: Response, next: NextFunction) {
-    const key = req.actor?.id ?? req.ip ?? 'anonymous';
+    const key = buildKey(req, name);
     const now = Date.now();
     const bucket = buckets.get(key) ?? { timestamps: [] };
     prune(bucket, windowMs, now);
@@ -41,8 +73,18 @@ export function createRateLimit(max: number, windowMs = config.RATE_LIMIT_WINDOW
   };
 }
 
-export const defaultRateLimit = createRateLimit(config.RATE_LIMIT_DEFAULT_MAX);
-export const createTaskRateLimit = createRateLimit(config.RATE_LIMIT_CREATE_MAX);
+export const defaultRateLimit = createRateLimit(config.RATE_LIMIT_DEFAULT_MAX, config.RATE_LIMIT_WINDOW_MS, {
+  name: 'default',
+});
+
+/** For public endpoints without JWT / signature auth. */
+export const publicRateLimit = createRateLimit(config.RATE_LIMIT_DEFAULT_MAX, config.RATE_LIMIT_WINDOW_MS, {
+  name: 'public',
+});
+
+export const createTaskRateLimit = createRateLimit(config.RATE_LIMIT_CREATE_MAX, config.RATE_LIMIT_WINDOW_MS, {
+  name: 'task-create',
+});
 
 /** Test helper: wipe all buckets between cases. */
 export function resetRateLimitBuckets() {

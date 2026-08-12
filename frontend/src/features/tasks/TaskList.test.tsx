@@ -4,7 +4,11 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { Route, Routes } from 'react-router-dom';
 import { TaskList } from '@/features/tasks/TaskList';
-import { useTasks } from '@/features/tasks/hooks';
+import {
+  flattenInfiniteTasks,
+  lastPageMeta,
+  useInfiniteTasks,
+} from '@/features/tasks/hooks';
 import { renderWithProviders } from '@/test/utils';
 import { server } from '@/test/msw/server';
 import { mockTasks } from '@/test/msw/handlers';
@@ -12,15 +16,29 @@ import { setAccessToken, setRefreshToken } from '@/lib/api-client';
 import { parseApiError } from '@/lib/api-client';
 
 function TaskListContainer() {
-  const { data, isLoading, isError, error, refetch } = useTasks({ page: 1, limit: 10 });
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteTasks({ limit: 10 });
 
   return (
     <TaskList
-      tasks={data?.data ?? []}
-      meta={data?.meta}
+      tasks={flattenInfiniteTasks(data)}
+      meta={lastPageMeta(data)}
       loading={isLoading && !isError}
+      fetchingMore={isFetchingNextPage}
+      hasNextPage={hasNextPage}
       error={error ? parseApiError(error) : null}
       onRetry={() => void refetch()}
+      onLoadMore={() => {
+        void fetchNextPage();
+      }}
       onEdit={() => undefined}
       onDelete={() => undefined}
     />
@@ -41,7 +59,7 @@ function renderTaskList(route = '/') {
 }
 
 describe('TaskList', () => {
-  it('shows tasks and pagination meta from MSW', async () => {
+  it('shows tasks and loaded count from MSW', async () => {
     server.use(
       http.get('/api/tasks', () =>
         HttpResponse.json({
@@ -56,7 +74,8 @@ describe('TaskList', () => {
 
     expect(await screen.findByText('Review desain UI')).toBeInTheDocument();
     expect(screen.getByText('Implementasi API')).toBeInTheDocument();
-    expect(screen.getByText(/halaman 1 dari 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/menampilkan 2 dari 20 tugas/i)).toBeInTheDocument();
+    expect(screen.queryByText(/halaman 1 dari/i)).not.toBeInTheDocument();
   });
 
   it('shows error state with retry on 500', async () => {

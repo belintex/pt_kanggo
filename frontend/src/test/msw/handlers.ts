@@ -124,14 +124,37 @@ export const handlers = [
       );
     }
 
+    const url = new URL(request.url);
+    const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
+    const limit = Math.max(1, Number(url.searchParams.get('limit') ?? '10') || 10);
+    const status = url.searchParams.get('status');
+    const search = url.searchParams.get('search')?.toLowerCase();
+
+    let filtered = [...mockTasks];
+    if (status) {
+      filtered = filtered.filter((task) => task.status === status);
+    }
+    if (search) {
+      filtered = filtered.filter(
+        (task) =>
+          task.title.toLowerCase().includes(search) ||
+          (task.description?.toLowerCase().includes(search) ?? false),
+      );
+    }
+
+    const total = filtered.length;
+    const total_pages = total === 0 ? 0 : Math.ceil(total / limit);
+    const start = (page - 1) * limit;
+    const data = filtered.slice(start, start + limit);
+
     return HttpResponse.json({
       success: true,
-      data: mockTasks,
+      data,
       meta: {
-        page: 1,
-        limit: 10,
-        total: 2,
-        total_pages: 1,
+        page,
+        limit,
+        total,
+        total_pages,
       },
     });
   }),
