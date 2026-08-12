@@ -40,10 +40,10 @@ docker compose up --build
 
 | Layanan | URL |
 |---|---|
-| Frontend | http://localhost:8080 |
-| API | http://localhost:3000 |
-| Swagger | http://localhost:3000/docs |
-| Health | http://localhost:3000/api/health |
+| Frontend | http://localhost:8051 |
+| API | http://localhost:3051 |
+| Swagger | http://localhost:3051/docs |
+| Health | http://localhost:3051/api/health |
 | MySQL (host) | `localhost:3307` (container 3306) |
 
 User seed:

@@ -38,7 +38,7 @@ RUN chmod +x docker-entrypoint.sh && chown -R node:node /app
 
 USER node
 
-EXPOSE 3000
+EXPOSE 3051
 
 ENTRYPOINT ["dumb-init", "--", "./docker-entrypoint.sh"]
 CMD ["node", "dist/index.js"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://localhost:3000}"
+BASE_URL="${BASE_URL:-http://localhost:3051}"
 EMAIL="smoke-$(date +%s)@kanggo.test"
 PASSWORD="demo1234"
 
