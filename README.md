@@ -157,3 +157,7 @@ cd frontend && npm test    # 24 tests
 ## Catatan desain
 
 Keputusan arsitektur (idempotensi auth refresh, ownership, layering) ada di [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Video demo dan screenshot aplikasi
+
+[Google Drive](https://drive.google.com/drive/folders/1SfrtfENkfXFobwsAGMFj0dKwusM_lT1_?usp=drive_link)
